@@ -2,7 +2,7 @@
 namespace = "nia"
 name = "json"
 version = "0.1.0"
-protocol-epoch = 3
+protocol-epoch = 4
 
 [library]
 path = "lib/root.nia"

@@ -99,7 +99,7 @@ json = { git = "https://github.com/nialang/json" }
 
 and import it with `using json;`.
 
-json follows the Nia toolchain's 0.3 development line (protocol epoch 3) and
+json follows the Nia toolchain's 0.4 development line (protocol epoch 4) and
 is built and tested with the current `main` of
 [nialang/nia](https://github.com/nialang/nia).
 
