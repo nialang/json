@@ -14,7 +14,7 @@ using root::lexical;
 using root::tape;
 using root::tape::{Kind, Node};
 
-// Parses `input` into `document`; see `Document::parseWith`.
+/// Parses `input` into `document`; see `Document::parseWith`.
 pub(root) fun parseDocument(
     document: &mut Document,
     allocator: &mut mem::Allocator,
@@ -67,37 +67,37 @@ extend mem::Error : builtin::IntoError[Failure] {
     }
 }
 
-// A syntax failure with `code` at `offset`.
+/// A syntax failure with `code` at `offset`.
 fun syntax(code: Code, offset: usize) Failure {
     .Syntax(.{ code, offset })
 }
 
-// Nesting levels whose frames fit in the parser's own stack frame.
+/// Nesting levels whose frames fit in the parser's own stack frame.
 const inlineDepth: usize = 32;
 
-// A container that encloses the innermost open one: its tape index and how
-// many children it had when its child opened.
+/// A container that encloses the innermost open one: its tape index and how
+/// many children it had when its child opened.
 pub(root) struct Frame {
     container: u32,
     children: u32,
 }
 
-// Fills the tape from the image and returns how many nodes it holds.
-//
-// The innermost open container lives in locals: its tape index, whether it is
-// an array, and how many children it has so far. Opening a container saves the
-// enclosing one's index and child count on the frame stack, one frame per
-// level, and closing it restores them; a closed container's count and subtree
-// end are written to the tape once.
-//
-// Each kind of container has its own loop, so an array's elements and an
-// object's members are read without asking which kind is open or what comes
-// next. A loop runs until its container closes or opens a child; the outer
-// loop then switches to the container that is innermost.
-//
-// `ShortLimits` is whether the string or number limit is below sixteen bytes,
-// so that even a short token can exceed it; otherwise the fast paths check no
-// limit, and only the slow paths, which handle the long tokens, do.
+/// Fills the tape from the image and returns how many nodes it holds.
+///
+/// The innermost open container lives in locals: its tape index, whether it is
+/// an array, and how many children it has so far. Opening a container saves the
+/// enclosing one's index and child count on the frame stack, one frame per
+/// level, and closing it restores them; a closed container's count and subtree
+/// end are written to the tape once.
+///
+/// Each kind of container has its own loop, so an array's elements and an
+/// object's members are read without asking which kind is open or what comes
+/// next. A loop runs until its container closes or opens a child; the outer
+/// loop then switches to the container that is innermost.
+///
+/// `ShortLimits` is whether the string or number limit is below sixteen bytes,
+/// so that even a short token can exceed it; otherwise the fast paths check no
+/// limit, and only the slow paths, which handle the long tokens, do.
 fun parseTape[ShortLimits: bool](
     document: &mut Document,
     allocator: &mut mem::Allocator,
@@ -332,8 +332,8 @@ fun parseTape[ShortLimits: bool](
     }
 }
 
-// Reads the scalar value at `position` into `nodes[index]` and returns the
-// position just past it.
+/// Reads the scalar value at `position` into `nodes[index]` and returns the
+/// position just past it.
 @[inlineAlways]
 fun scalar[ShortLimits: bool](
     image: &mut [u8],
@@ -382,8 +382,8 @@ fun scalar[ShortLimits: bool](
     syntax(.UnexpectedToken, position)!
 }
 
-// Reads the string or key whose opening quote is at `quote` into
-// `nodes[index]` and returns the position just past it.
+/// Reads the string or key whose opening quote is at `quote` into
+/// `nodes[index]` and returns the position just past it.
 @[inlineAlways]
 fun stringNode[ShortLimits: bool](
     image: &mut [u8],
@@ -408,18 +408,18 @@ fun stringNode[ShortLimits: bool](
     !after
 }
 
-// The limit a short token is checked against: `limit` when one could exceed
-// it, else none. A constant when `ShortLimits` is, so the check folds away.
+/// The limit a short token is checked against: `limit` when one could exceed
+/// it, else none. A constant when `ShortLimits` is, so the check folds away.
 @[inlineAlways]
 fun shortLimit(ShortLimits: bool, limit: usize) usize {
     if ShortLimits { limit } else { usize::MAX }
 }
 
-// The tape's room, in which the node at `count` fits: `nodes` itself in the
-// common case, else grown. The check after growing restates what `growTape`
-// guarantees, which the compiler cannot see through a call it does not
-// inline, so that the write of the node after this needs no bounds check of
-// its own on either path.
+/// The tape's room, in which the node at `count` fits: `nodes` itself in the
+/// common case, else grown. The check after growing restates what `growTape`
+/// guarantees, which the compiler cannot see through a call it does not
+/// inline, so that the write of the node after this needs no bounds check of
+/// its own on either path.
 @[inlineAlways]
 fun roomAt(
     document: &mut Document,
@@ -439,8 +439,8 @@ fun roomAt(
     !grown
 }
 
-// Grows the tape so the node at `count` fits, or reports the node limit at
-// `position`, and returns the new room. Rare, so kept out of the parse loop.
+/// Grows the tape so the node at `count` fits, or reports the node limit at
+/// `position`, and returns the new room. Rare, so kept out of the parse loop.
 @[inlineNever]
 fun growTape(
     document: &mut Document,
@@ -456,9 +456,9 @@ fun growTape(
     !roomFor(document, maxNodes)
 }
 
-// The frame stack, in which the frame at `depth` fits: `frames` itself in the
-// common case, else grown. The check after growing restates what
-// `growFrames` guarantees, as `roomAt` does for the tape.
+/// The frame stack, in which the frame at `depth` fits: `frames` itself in the
+/// common case, else grown. The check after growing restates what
+/// `growFrames` guarantees, as `roomAt` does for the tape.
 @[inlineAlways]
 fun framesAt(
     document: &mut Document,
@@ -477,9 +477,9 @@ fun framesAt(
     !grown
 }
 
-// Moves the frame stack to the document's storage, or grows it there, so one
-// more frame fits after the `live` in use, and returns it. Only documents
-// nested deeper than `inlineDepth` get here.
+/// Moves the frame stack to the document's storage, or grows it there, so one
+/// more frame fits after the `live` in use, and returns it. Only documents
+/// nested deeper than `inlineDepth` get here.
 @[inlineNever]
 fun growFrames(
     document: &mut Document,
@@ -496,21 +496,21 @@ fun growFrames(
     !document.frames.asMutSlice()
 }
 
-// The tape's capacity, up to `maxNodes` nodes.
+/// The tape's capacity, up to `maxNodes` nodes.
 fun roomFor(document: &mut Document, maxNodes: usize) &mut [Node] {
     let capacity = document.nodes.asMutSlice();
     if capacity.len() < maxNodes { capacity } else { &mut capacity[0..maxNodes] }
 }
 
-// The byte at `position`, or 0 at the end of the text. No token starts with
-// a 0 byte, so the end takes the same path as any byte the grammar rejects.
+/// The byte at `position`, or 0 at the end of the text. No token starts with
+/// a 0 byte, so the end takes the same path as any byte the grammar rejects.
 @[inlineAlways]
 fun peek(image: &[u8], position: usize) u8 {
     if position < image.len() { image[position] } else { 0 }
 }
 
-// The first byte at or after `position` that is not whitespace. Most calls
-// find none to skip, so that case does not leave the caller.
+/// The first byte at or after `position` that is not whitespace. Most calls
+/// find none to skip, so that case does not leave the caller.
 @[inlineAlways]
 fun skipWhitespace(image: &[u8], position: usize) usize {
     if position < image.len() and lexical::isWhitespace(image[position]) {
@@ -520,7 +520,7 @@ fun skipWhitespace(image: &[u8], position: usize) usize {
     }
 }
 
-// The flags of a decoded string node whose opening quote is at `quote`.
+/// The flags of a decoded string node whose opening quote is at `quote`.
 @[inlineAlways]
 fun escapedFlags(string: lexical::DecodedString, quote: usize) u8 {
     if string.hadEscapes(quote) { tape::escapedFlag } else { 0 }

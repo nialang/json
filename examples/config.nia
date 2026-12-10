@@ -12,8 +12,8 @@ using std::process;
 using std::result;
 using json;
 
-// The configuration this example reads, one member per line. Adjacent
-// literals are one literal, so the text has no line breaks.
+/// The configuration this example reads, one member per line. Adjacent
+/// literals are one literal, so the text has no line breaks.
 static text = b"{"
     b"\"name\":\"api\","
     b"\"port\":8080,"
@@ -21,23 +21,23 @@ static text = b"{"
     b"\"limits\":{\"memory\":536870912,\"cpu\":1.5}"
     b"}";
 
-// The fields the configuration needs. They are statics because an error that
-// names one outlives `read`, and a literal written inside a function lives
-// only while it runs.
+/// The fields the configuration needs. They are statics because an error that
+/// names one outlives `read`, and a literal written inside a function lives
+/// only while it runs.
 static nameField = b"name";
 static portField = b"port";
 static hostsField = b"hosts";
 static memoryPointer = b"/limits/memory";
 
-// Why the configuration could not be read.
+/// Why the configuration could not be read.
 enum ConfigError {
-    // The text is not JSON, or the allocator failed.
+    /// The text is not JSON, or the allocator failed.
     Json(json::Error),
-    // The top-level value is not an object.
+    /// The top-level value is not an object.
     NotObject,
-    // A field is missing or has the wrong kind of value.
+    /// A field is missing or has the wrong kind of value.
     Field(&[u8]),
-    // A number does not fit its field.
+    /// A number does not fit its field.
     Range(&[u8]),
 }
 
@@ -49,7 +49,7 @@ extend json::Error : builtin::IntoError[ConfigError] {
     }
 }
 
-// The configuration. It borrows the document it was read from.
+/// The configuration. It borrows the document it was read from.
 struct Config {
     name: &[u8],
     port: u16,
@@ -57,12 +57,12 @@ struct Config {
     memory: u64,
 }
 
-// The member `name` of `object`.
+/// The member `name` of `object`.
 fun field(object: json::Object, name: &[u8]) ConfigError!json::Value {
     object.get(name).okOr(ConfigError::Field(name))
 }
 
-// The integer `value` of the field `name`, which must be at most `max`.
+/// The integer `value` of the field `name`, which must be at most `max`.
 fun integer(value: json::Value, name: &[u8], max: u64) ConfigError!u64 {
     let number = value.asNumber().okOr(ConfigError::Field(name)).?;
     match number.toU64() {
@@ -71,7 +71,7 @@ fun integer(value: json::Value, name: &[u8], max: u64) ConfigError!u64 {
     }
 }
 
-// Parses `input` into `document` and reads the configuration from it.
+/// Parses `input` into `document` and reads the configuration from it.
 fun read(
     document: &mut json::Document,
     allocator: &mut mem::Allocator,

@@ -33,7 +33,7 @@ where T: Sized
         }
     }
 
-    // Every element of the capacity, live or not.
+    /// Every element of the capacity, live or not.
     pub(root) fun asSlice(&self) &[T] {
         match self.current {
             ?allocation => allocation.asSlice(),
@@ -48,7 +48,7 @@ where T: Sized
         }
     }
 
-    // Grows to at least `capacity` elements, keeping the first `live`.
+    /// Grows to at least `capacity` elements, keeping the first `live`.
     pub(root) fun ensure(
         &mut self,
         allocator: &mut mem::Allocator,

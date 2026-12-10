@@ -2,35 +2,35 @@
 
 using std::mem;
 
-// What made the input invalid or exceeded a limit.
+/// What made the input invalid or exceeded a limit.
 pub enum Code {
-    // The text ends inside a value.
+    /// The text ends inside a value.
     UnexpectedEnd,
-    // A byte that cannot start a value, or a misspelled `true`, `false`, or
-    // `null`.
+    /// A byte that cannot start a value, or a misspelled `true`, `false`, or
+    /// `null`.
     UnexpectedToken,
-    // Something other than whitespace follows the top-level value.
+    /// Something other than whitespace follows the top-level value.
     TrailingContent,
-    // An object member's key is not followed by `:`.
+    /// An object member's key is not followed by `:`.
     ExpectedColon,
-    // A member or element is not followed by `,` or the container's close.
+    /// A member or element is not followed by `,` or the container's close.
     ExpectedCommaOrEnd,
-    // An object member does not start with a string.
+    /// An object member does not start with a string.
     ExpectedKey,
-    // A number breaks the RFC 8259 grammar, such as `01`, `1.`, or `-`.
+    /// A number breaks the RFC 8259 grammar, such as `01`, `1.`, or `-`.
     InvalidNumber,
-    // A backslash is followed by a byte that starts no escape.
+    /// A backslash is followed by a byte that starts no escape.
     InvalidEscape,
-    // A `\u` escape is not followed by four hexadecimal digits.
+    /// A `\u` escape is not followed by four hexadecimal digits.
     InvalidUnicodeEscape,
-    // A `\u` escape of a surrogate is not one half of a pair.
+    /// A `\u` escape of a surrogate is not one half of a pair.
     UnpairedSurrogate,
-    // A string holds a byte below 0x20, which must be escaped.
+    /// A string holds a byte below 0x20, which must be escaped.
     ControlCharacter,
-    // The text is not well-formed UTF-8.
+    /// The text is not well-formed UTF-8.
     InvalidUtf8,
-    // A limit in `Options` is exceeded: nesting, values, input length, the
-    // decoded length of a string, or the length of a number.
+    /// A limit in `Options` is exceeded: nesting, values, input length, the
+    /// decoded length of a string, or the length of a number.
     DepthLimit,
     NodeLimit,
     InputLimit,
@@ -38,8 +38,8 @@ pub enum Code {
     NumberLimit,
 }
 
-// Where parsing stopped. Offsets and columns count UTF-8 bytes; lines and
-// columns start at one.
+/// Where parsing stopped. Offsets and columns count UTF-8 bytes; lines and
+/// columns start at one.
 pub struct Diagnostic {
     code: Code,
     offset: usize,
@@ -48,7 +48,7 @@ pub struct Diagnostic {
 }
 
 extend Diagnostic {
-    // Locates `offset` in `input`. Only a failed parse pays for the scan.
+    /// Locates `offset` in `input`. Only a failed parse pays for the scan.
     pub(root) fun at(code: Code, input: &[u8], offset: usize) Diagnostic {
         let mut line: usize = 1;
         let mut lineStart: usize = 0;
@@ -79,13 +79,13 @@ extend Diagnostic {
     }
 }
 
-// Why a parse failed. After any of them the document holds no value.
+/// Why a parse failed. After any of them the document holds no value.
 pub enum Error {
-    // The input is not JSON, or it exceeds a limit in `Options`.
+    /// The input is not JSON, or it exceeds a limit in `Options`.
     Syntax(Diagnostic),
-    // The allocator could not provide storage. The document still owns what
-    // it allocated before, and may parse again.
+    /// The allocator could not provide storage. The document still owns what
+    /// it allocated before, and may parse again.
     Allocation(mem::Error),
-    // The document was retired by a failed `deinit`; only `deinit` remains.
+    /// The document was retired by a failed `deinit`; only `deinit` remains.
     InvalidState,
 }

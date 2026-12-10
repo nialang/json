@@ -10,8 +10,8 @@ using std::slice;
 using std::test;
 using json;
 
-// Whichever allocation fails, the parse reports it, the document holds no
-// value, and `deinit` releases everything allocated so far.
+/// Whichever allocation fails, the parse reports it, the document holds no
+/// value, and `deinit` releases everything allocated so far.
 fun allocationFailuresRetainOwnership() test::Error!() {
     let mut page: mem::PageAllocator = .init();
     let mut backing: mem::GeneralPurposeAllocator = .init(page);
@@ -46,8 +46,8 @@ fun allocationFailuresRetainOwnership() test::Error!() {
     test::expect(completed)
 }
 
-// A `deinit` that fails to release some storage keeps it, refuses to parse
-// again, and releases it on a later `deinit`, once.
+/// A `deinit` that fails to release some storage keeps it, refuses to parse
+/// again, and releases it on a later `deinit`, once.
 fun failedCleanupIsRetryable() test::Error!() {
     let mut page: mem::PageAllocator = .init();
     let mut backing: mem::GeneralPurposeAllocator = .init(page);
@@ -83,8 +83,8 @@ fun failedCleanupIsRetryable() test::Error!() {
     !()
 }
 
-// A document copies its input, reuses its storage across parses, and holds
-// no value after a failed parse or `clear`.
+/// A document copies its input, reuses its storage across parses, and holds
+/// no value after a failed parse or `clear`.
 fun reusesCapacityAndOwnsInput() test::Error!() {
     let mut page: mem::PageAllocator = .init();
     let mut backing: mem::GeneralPurposeAllocator = .init(page);
@@ -137,7 +137,7 @@ fun reusesCapacityAndOwnsInput() test::Error!() {
     !()
 }
 
-// Each limit accepts a document exactly at it and rejects one just past it.
+/// Each limit accepts a document exactly at it and rejects one just past it.
 fun exactResourceBoundaries() test::Error!() {
     let mut page: mem::PageAllocator = .init();
     let mut allocator: mem::GeneralPurposeAllocator = .init(page);
@@ -170,8 +170,8 @@ fun exactResourceBoundaries() test::Error!() {
     !()
 }
 
-// Conversions to floating point round correctly, keep the sign of zero, and
-// report a magnitude too large; the number's text stays as written.
+/// Conversions to floating point round correctly, keep the sign of zero, and
+/// report a magnitude too large; the number's text stays as written.
 fun roundsFloatsExplicitly() test::Error!() {
     let mut page: mem::PageAllocator = .init();
     let mut allocator: mem::GeneralPurposeAllocator = .init(page);
@@ -207,7 +207,7 @@ fun roundsFloatsExplicitly() test::Error!() {
     !()
 }
 
-// A subtree writes on its own, and a writer's failure reaches the caller.
+/// A subtree writes on its own, and a writer's failure reaches the caller.
 fun writesSubtreesAndPropagatesErrors() test::Error!() {
     let mut page: mem::PageAllocator = .init();
     let mut allocator: mem::GeneralPurposeAllocator = .init(page);
@@ -235,8 +235,8 @@ fun writesSubtreesAndPropagatesErrors() test::Error!() {
     !()
 }
 
-// Nesting uses an explicit frame stack, so a deep document parses and writes
-// back unchanged.
+/// Nesting uses an explicit frame stack, so a deep document parses and writes
+/// back unchanged.
 fun parsesDeepDocumentsIteratively() test::Error!() {
     let mut page: mem::PageAllocator = .init();
     let mut allocator: mem::GeneralPurposeAllocator = .init(page);
@@ -260,9 +260,9 @@ fun parsesDeepDocumentsIteratively() test::Error!() {
     !()
 }
 
-// Nesting on either side of the parser's inline frames, and moving them to
-// the document mid-parse, gives the same document; an allocation failure at
-// any point of a deep parse leaves the document owning nothing.
+/// Nesting on either side of the parser's inline frames, and moving them to
+/// the document mid-parse, gives the same document; an allocation failure at
+/// any point of a deep parse leaves the document owning nothing.
 fun spillsFramesAtAnyDepth() test::Error!() {
     let mut page: mem::PageAllocator = .init();
     let mut backing: mem::GeneralPurposeAllocator = .init(page);

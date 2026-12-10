@@ -9,8 +9,8 @@ using root::storage::Growable;
 using root::tape;
 using root::value::Value;
 
-// Bounds on the work and memory one parse may use. The defaults accept a
-// document of up to 64 MiB and a million values, nested at most 128 levels.
+/// Bounds on the work and memory one parse may use. The defaults accept a
+/// document of up to 64 MiB and a million values, nested at most 128 levels.
 pub struct Options {
     maxDepth: usize,
     maxNodes: usize,
@@ -20,7 +20,7 @@ pub struct Options {
 }
 
 extend Options {
-    // The default limits.
+    /// The default limits.
     pub fun init() Options {
         .{
             maxDepth: 128,
@@ -31,44 +31,44 @@ extend Options {
         }
     }
 
-    // Containers may nest at most this deep; a document of only scalars has
-    // depth zero.
+    /// Containers may nest at most this deep; a document of only scalars has
+    /// depth zero.
     pub fun withMaxDepth(self, value: usize) Options {
         let mut options = self;
         options.maxDepth = value;
         options
     }
 
-    // Values the document may hold, counting object keys as values.
+    /// Values the document may hold, counting object keys as values.
     pub fun withMaxNodes(self, value: usize) Options {
         let mut options = self;
         options.maxNodes = value;
         options
     }
 
-    // The length of the input in bytes. Inputs are limited to 4 GiB in any
-    // case, since the tape records offsets in 32 bits.
+    /// The length of the input in bytes. Inputs are limited to 4 GiB in any
+    /// case, since the tape records offsets in 32 bits.
     pub fun withMaxInputBytes(self, value: usize) Options {
         let mut options = self;
         options.maxInputBytes = value;
         options
     }
 
-    // The decoded length of any one string or key.
+    /// The decoded length of any one string or key.
     pub fun withMaxStringBytes(self, value: usize) Options {
         let mut options = self;
         options.maxStringBytes = value;
         options
     }
 
-    // The length of any one number as written.
+    /// The length of any one number as written.
     pub fun withMaxNumberBytes(self, value: usize) Options {
         let mut options = self;
         options.maxNumberBytes = value;
         options
     }
 
-    // The limits as set.
+    /// The limits as set.
     pub fun maxDepth(&self) usize {
         self.maxDepth
     }
@@ -90,27 +90,27 @@ extend Options {
     }
 }
 
-// Where a document is in its life: it parses any number of times, then
-// releases its storage once.
+/// Where a document is in its life: it parses any number of times, then
+/// releases its storage once.
 enum State {
-    // No parsed value: never parsed, cleared, or the last parse failed.
+    /// No parsed value: never parsed, cleared, or the last parse failed.
     Empty,
-    // Holds the value of the last parse.
+    /// Holds the value of the last parse.
     Parsed,
-    // A `deinit` failed. Storage is still owned and `deinit` may be retried,
-    // but the document cannot parse again.
+    /// A `deinit` failed. Storage is still owned and `deinit` may be retried,
+    /// but the document cannot parse again.
     Retired,
-    // All storage is released.
+    /// All storage is released.
     Released,
 }
 
-// A parsed JSON value and the storage that backs it.
-//
-// The document owns a copy of its input, in which strings are decoded in
-// place, and a tape of values. `Value` views borrow the document: parsing
-// again, `clear`, and `deinit` invalidate them. Storage is reused by later
-// parses. A document owns allocations and must not be copied; release it with
-// `deinit` on the allocator it parsed with.
+/// A parsed JSON value and the storage that backs it.
+///
+/// The document owns a copy of its input, in which strings are decoded in
+/// place, and a tape of values. `Value` views borrow the document: parsing
+/// again, `clear`, and `deinit` invalidate them. Storage is reused by later
+/// parses. A document owns allocations and must not be copied; release it with
+/// `deinit` on the allocator it parsed with.
 pub struct Document {
     image: Growable[u8],
     imageLen: usize,
@@ -121,7 +121,7 @@ pub struct Document {
 }
 
 extend Document {
-    // An empty document that owns no storage yet.
+    /// An empty document that owns no storage yet.
     pub fun init() Document {
         .{
             image: .init(),
@@ -133,14 +133,14 @@ extend Document {
         }
     }
 
-    // Parses `input` with the default `Options`. See `parseWith`.
+    /// Parses `input` with the default `Options`. See `parseWith`.
     pub fun parse(&mut self, allocator: &mut mem::Allocator, input: &[u8]) Error!() {
         parse::parseDocument(self, allocator, input, Options::init())
     }
 
-    // Parses `input`, replacing any value the document held and reusing its
-    // storage. The input is copied; it may change or go away afterwards. On
-    // failure the document holds no value.
+    /// Parses `input`, replacing any value the document held and reusing its
+    /// storage. The input is copied; it may change or go away afterwards. On
+    /// failure the document holds no value.
     pub fun parseWith(
         &mut self,
         allocator: &mut mem::Allocator,
@@ -150,17 +150,17 @@ extend Document {
         parse::parseDocument(self, allocator, input, options)
     }
 
-    // The top-level value, or `null` when the document holds none.
+    /// The top-level value, or `null` when the document holds none.
     pub fun value(&self) ?Value {
         if self.state == State::Parsed { ?Value::at(self, 0) } else { null }
     }
 
-    // Values in the document, counting object keys as values.
+    /// Values in the document, counting object keys as values.
     pub fun nodeCount(&self) usize {
         if self.state == State::Parsed { self.nodeCount } else { 0 }
     }
 
-    // Forgets the parsed value and keeps the storage for the next parse.
+    /// Forgets the parsed value and keeps the storage for the next parse.
     pub fun clear(&mut self) () {
         if self.state == State::Parsed {
             self.state = .Empty;
@@ -169,9 +169,9 @@ extend Document {
         self.nodeCount = 0;
     }
 
-    // Releases the storage. When the allocator fails to release some of it,
-    // the document keeps that storage and only `deinit` may be called again,
-    // to retry; it releases nothing twice.
+    /// Releases the storage. When the allocator fails to release some of it,
+    /// the document keeps that storage and only `deinit` may be called again,
+    /// to retry; it releases nothing twice.
     pub fun deinit(&mut self, allocator: &mut mem::Allocator) mem::Error!() {
         if self.state == State::Released {
             return !();

@@ -10,7 +10,7 @@ using std::slice;
 using root::error::Code;
 using root::tape;
 
-// Why scanning stopped, and where.
+/// Why scanning stopped, and where.
 pub(root) struct Failure {
     code: Code,
     offset: usize,
@@ -26,25 +26,25 @@ extend Failure {
     }
 }
 
-// A failure with `code` at `offset`, ready to return as `fail(...)!`.
+/// A failure with `code` at `offset`, ready to return as `fail(...)!`.
 fun fail(code: Code, offset: usize) Failure {
     .{ code, offset }
 }
 
-// RFC 8259 whitespace: space, tab, line feed, carriage return.
+/// RFC 8259 whitespace: space, tab, line feed, carriage return.
 @[inlineAlways]
 pub(root) fun isWhitespace(byte: u8) bool {
     byte == b' ' or byte == b'\n' or byte == b'\r' or byte == b'\t'
 }
 
-// The first byte after the whitespace run that starts at `from`.
-//
-// Runs are read with branches rather than by classifying a block: a
-// correctly predicted branch lets the processor run ahead to the next
-// token, while a position computed from a vector mask makes it wait for
-// the mask. Indentation, the long runs of pretty-printed text, is stepped
-// over two spaces at a time; at a given depth it repeats, so the loop's
-// exit is predicted too.
+/// The first byte after the whitespace run that starts at `from`.
+///
+/// Runs are read with branches rather than by classifying a block: a
+/// correctly predicted branch lets the processor run ahead to the next
+/// token, while a position computed from a vector mask makes it wait for
+/// the mask. Indentation, the long runs of pretty-printed text, is stepped
+/// over two spaces at a time; at a given depth it repeats, so the loop's
+/// exit is predicted too.
 pub(root) fun skipWhitespace(bytes: &[u8], from: usize) usize {
     let mut index = from;
     while index < bytes.len() and isWhitespace(bytes[index]) {
@@ -58,20 +58,20 @@ pub(root) fun skipWhitespace(bytes: &[u8], from: usize) usize {
     index
 }
 
-// Two spaces read as one sixteen-bit word, in either byte order.
+/// Two spaces read as one sixteen-bit word, in either byte order.
 const twoSpaces: u16 = 0x2020;
 
-// A token read by a fast path: its length and the position just past it.
-// Both are computed where the token was scanned, which bounds them, so a
-// caller does no arithmetic of its own on them.
+/// A token read by a fast path: its length and the position just past it.
+/// Both are computed where the token was scanned, which bounds them, so a
+/// caller does no arithmetic of its own on them.
 pub(root) struct Short {
     len: usize,
     next: usize,
 }
 
 extend Short {
-    // Not short: the caller then uses `decodeString` or `scanNumber`, which
-    // also report any error.
+    /// Not short: the caller then uses `decodeString` or `scanNumber`, which
+    /// also report any error.
     @[inlineAlways]
     pub(root) fun none() Short {
         .{ len: notShort, next: 0 }
@@ -93,11 +93,11 @@ extend Short {
 
 const notShort: usize = usize::MAX;
 
-// The string whose opening quote is at `quote`, when it needs no decoding and
-// no further scanning: plain ASCII that closes within the sixteen bytes after
-// the quote, at most `limit` bytes long. Its length excludes the quotes.
-// One vector check is used, unlike `shortInteger`, so that a long string
-// gives up after a single load.
+/// The string whose opening quote is at `quote`, when it needs no decoding and
+/// no further scanning: plain ASCII that closes within the sixteen bytes after
+/// the quote, at most `limit` bytes long. Its length excludes the quotes.
+/// One vector check is used, unlike `shortInteger`, so that a long string
+/// gives up after a single load.
 @[inlineAlways]
 pub(root) fun shortString(image: &[u8], quote: usize, limit: usize) Short {
     // The quote and the sixteen bytes after it, read through a window whose
@@ -126,7 +126,7 @@ pub(root) fun shortString(image: &[u8], quote: usize, limit: usize) Short {
     .{ len, next: quote + len + 2 }
 }
 
-// The end of a string and its decoded length.
+/// The end of a string and its decoded length.
 pub(root) struct DecodedString {
     next: usize,
     len: usize,
@@ -141,17 +141,17 @@ extend DecodedString {
         self.len
     }
 
-    // Whether the source spelled the string with escapes. Every escape
-    // decodes to fewer bytes than it spells, so the decoded string is shorter
-    // than its source exactly when it had one.
+    /// Whether the source spelled the string with escapes. Every escape
+    /// decodes to fewer bytes than it spells, so the decoded string is shorter
+    /// than its source exactly when it had one.
     pub(root) fun hadEscapes(&self, quote: usize) bool {
         self.next - quote - 2 != self.len
     }
 }
 
-// Decodes the string whose opening quote is at `quote`, in place, and checks
-// that the decoded form is at most `limit` bytes. It rejects control
-// characters, malformed UTF-8, invalid escapes, and unpaired surrogates.
+/// Decodes the string whose opening quote is at `quote`, in place, and checks
+/// that the decoded form is at most `limit` bytes. It rejects control
+/// characters, malformed UTF-8, invalid escapes, and unpaired surrogates.
 pub(root) fun decodeString(image: &mut [u8], quote: usize, limit: usize) Failure!DecodedString {
     let start = quote + 1;
     let mut read = start;
@@ -302,10 +302,10 @@ pub(root) fun decodeString(image: &mut [u8], quote: usize, limit: usize) Failure
     }
 }
 
-// Moves `count` bytes, at most sixteen, from `read` down to `write` within
-// the sixteen bytes at `read`. When the gap is at least sixteen, a whole
-// chunk is moved as one sixteen-byte value: bytes past `count` land only on
-// bytes already read and are overwritten by later output.
+/// Moves `count` bytes, at most sixteen, from `read` down to `write` within
+/// the sixteen bytes at `read`. When the gap is at least sixteen, a whole
+/// chunk is moved as one sixteen-byte value: bytes past `count` land only on
+/// bytes already read and are overwritten by later output.
 @[inlineAlways]
 fun copyChunk(image: &mut [u8], write: usize, read: usize, count: usize) () {
     if read - write >= 16 {
@@ -316,7 +316,7 @@ fun copyChunk(image: &mut [u8], write: usize, read: usize, count: usize) () {
     }
 }
 
-// Lanes `first` to 15 of a sixteen-lane mask.
+/// Lanes `first` to 15 of a sixteen-lane mask.
 const fun lanesFrom(first: usize) boolx16 {
     let mut lanes = builtin::splat[boolx16](false);
     let mut lane = first;
@@ -331,11 +331,11 @@ const fromLane1: boolx16 = lanesFrom(1);
 const fromLane2: boolx16 = lanesFrom(2);
 const fromLane3: boolx16 = lanesFrom(3);
 
-// The lanes of `chunk`, the sixteen bytes at `at`, that make it malformed
-// UTF-8 (RFC 3629), as a mask with lane 0 lowest. `at` starts a sequence and
-// is at least 3. A byte must be a continuation byte exactly when a lead byte
-// one, two, or three lanes before it reaches it; lanes before `at` reach
-// nothing, because `at` starts a sequence.
+/// The lanes of `chunk`, the sixteen bytes at `at`, that make it malformed
+/// UTF-8 (RFC 3629), as a mask with lane 0 lowest. `at` starts a sequence and
+/// is at least 3. A byte must be a continuation byte exactly when a lead byte
+/// one, two, or three lanes before it reaches it; lanes before `at` reach
+/// nothing, because `at` starts a sequence.
 fun utf8ChunkErrors(image: &[u8], at: usize, chunk: u8x16) u16 {
     let prev1 = builtin::loadUnaligned[u8x16](&image[at - 1]);
     let prev2 = builtin::loadUnaligned[u8x16](&image[at - 2]);
@@ -358,8 +358,8 @@ fun utf8ChunkErrors(image: &[u8], at: usize, chunk: u8x16) u16 {
     builtin::bitmask((required ^ continuation) | invalid | narrow)
 }
 
-// The byte a two-character escape stands for, or zero when `byte` does not
-// complete one.
+/// The byte a two-character escape stands for, or zero when `byte` does not
+/// complete one.
 @[inlineAlways]
 fun simpleEscape(byte: u8) u8 {
     match byte {
@@ -375,8 +375,8 @@ fun simpleEscape(byte: u8) u8 {
     }
 }
 
-// The four bytes at `at` as a word holding the first byte in its low eight
-// bits. The caller guarantees four bytes remain.
+/// The four bytes at `at` as a word holding the first byte in its low eight
+/// bits. The caller guarantees four bytes remain.
 @[if endian == "little"]
 @[inlineAlways]
 fun loadWordLowFirst(bytes: &[u8], at: usize) u32 {
@@ -392,11 +392,11 @@ fun loadWordLowFirst(bytes: &[u8], at: usize) u32 {
         | (bytes[at + 3] as u32) << 24
 }
 
-// The width of the well-formed UTF-8 sequence at the start of `word`, whose
-// bytes are in memory order from its low end, or zero when it is malformed
-// (RFC 3629). The masks check lead and continuation bits together; the
-// remaining tests reject overlong forms, surrogates, and values past
-// U+10FFFF.
+/// The width of the well-formed UTF-8 sequence at the start of `word`, whose
+/// bytes are in memory order from its low end, or zero when it is malformed
+/// (RFC 3629). The masks check lead and continuation bits together; the
+/// remaining tests reject overlong forms, surrogates, and values past
+/// U+10FFFF.
 fun utf8WordWidth(word: u32) usize {
     if (word & 0xc0e0) == 0x80c0 {
         if (word & 0x1e) != 0 { 2 } else { 0 }
@@ -413,14 +413,14 @@ fun utf8WordWidth(word: u32) usize {
     }
 }
 
-// Where decoding continues after an escape: the next byte to read and the
-// next to write.
+/// Where decoding continues after an escape: the next byte to read and the
+/// next to write.
 struct Cursor {
     read: usize,
     write: usize,
 }
 
-// Decodes the escape whose backslash is at `read` into `image[write..]`.
+/// Decodes the escape whose backslash is at `read` into `image[write..]`.
 fun decodeEscape(image: &mut [u8], read: usize, write: usize) Failure!Cursor {
     if read + 1 == image.len() {
         return fail(.UnexpectedEnd, read + 1)!;
@@ -454,7 +454,7 @@ fun decodeEscape(image: &mut [u8], read: usize, write: usize) Failure!Cursor {
     !.{ read: next, write: write + encodeUtf8(image, write, scalar) }
 }
 
-// The value of the four hexadecimal digits at `start`, of either case.
+/// The value of the four hexadecimal digits at `start`, of either case.
 fun hex4(image: &[u8], start: usize) Failure!u32 {
     if image.len() - start < 4 {
         return fail(.InvalidUnicodeEscape, start)!;
@@ -476,7 +476,7 @@ fun hex4(image: &[u8], start: usize) Failure!u32 {
     !value
 }
 
-// Writes the UTF-8 form of a Unicode scalar value and returns its width.
+/// Writes the UTF-8 form of a Unicode scalar value and returns its width.
 fun encodeUtf8(image: &mut [u8], at: usize, scalar: u32) usize {
     if scalar < 0x80 {
         image[at] = scalar as u8;
@@ -499,9 +499,9 @@ fun encodeUtf8(image: &mut [u8], at: usize, scalar: u32) usize {
     }
 }
 
-// The width of the well-formed UTF-8 sequence at `at`, which starts with a
-// byte of at least 0x80. Overlong forms, surrogates, and values past
-// U+10FFFF are malformed (RFC 3629).
+/// The width of the well-formed UTF-8 sequence at `at`, which starts with a
+/// byte of at least 0x80. Overlong forms, surrogates, and values past
+/// U+10FFFF are malformed (RFC 3629).
 fun utf8SequenceWidth(bytes: &[u8], at: usize) Failure!usize {
     let lead = bytes[at];
     let (width, low, high): (usize, u8, u8) = if lead >= 0xc2 and lead <= 0xdf {
@@ -536,10 +536,10 @@ fun utf8SequenceWidth(bytes: &[u8], at: usize) Failure!usize {
     !width
 }
 
-// The number that starts at `start` when it is a short integer: an
-// optional minus and digits without a leading zero, ending within the sixteen
-// bytes at `start` at a byte that cannot continue a number, and at most
-// `limit` bytes long; its length includes the sign.
+/// The number that starts at `start` when it is a short integer: an
+/// optional minus and digits without a leading zero, ending within the sixteen
+/// bytes at `start` at a byte that cannot continue a number, and at most
+/// `limit` bytes long; its length includes the sign.
 @[inlineAlways]
 pub(root) fun shortInteger(bytes: &[u8], start: usize, limit: usize) Short {
     if bytes.len() - start < 16 {
@@ -578,7 +578,7 @@ pub(root) fun shortInteger(bytes: &[u8], start: usize, limit: usize) Short {
     .{ len: end, next: start + end }
 }
 
-// The end of a number and what kind of number it is.
+/// The end of a number and what kind of number it is.
 pub(root) struct ScannedNumber {
     next: usize,
     flags: u8,
@@ -599,7 +599,7 @@ fun isDigit(byte: u8) bool {
     byte >= b'0' and byte <= b'9'
 }
 
-// The first byte at or after `from` that is not a decimal digit.
+/// The first byte at or after `from` that is not a decimal digit.
 fun skipDigits(bytes: &[u8], from: usize) usize {
     let mut index = from;
     // Sixteen bytes at a time; a byte that is not a digit lies below `'0'` or
@@ -621,8 +621,8 @@ fun skipDigits(bytes: &[u8], from: usize) usize {
     index
 }
 
-// Scans the RFC 8259 number that starts at `start` and checks that its lexeme
-// is at most `limit` bytes.
+/// Scans the RFC 8259 number that starts at `start` and checks that its lexeme
+/// is at most `limit` bytes.
 pub(root) fun scanNumber(bytes: &[u8], start: usize, limit: usize) Failure!ScannedNumber {
     let mut index = start;
     let mut flags = tape::integerFlag;
@@ -667,8 +667,8 @@ pub(root) fun scanNumber(bytes: &[u8], start: usize, limit: usize) Failure!Scann
     !.{ next: index, flags }
 }
 
-// Checks that `bytes[at..]` starts with `literal`, whose first byte the
-// caller has already matched.
+/// Checks that `bytes[at..]` starts with `literal`, whose first byte the
+/// caller has already matched.
 pub(root) fun expectLiteral(bytes: &[u8], at: usize, literal: &[u8]) Failure!usize {
     let end = at + literal.len();
     if bytes.len() < end {

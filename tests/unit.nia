@@ -11,7 +11,7 @@ using std::slice;
 using std::test;
 using json;
 
-// Parses `input` into `document` and returns its value.
+/// Parses `input` into `document` and returns its value.
 @[trackCaller]
 fun parsed(
     document: &mut json::Document,
@@ -22,7 +22,7 @@ fun parsed(
     test::expectSome(document.value())
 }
 
-// Parses `input`, which must be a number, and returns it.
+/// Parses `input`, which must be a number, and returns it.
 @[trackCaller]
 fun parsedNumber(
     document: &mut json::Document,
@@ -32,7 +32,7 @@ fun parsedNumber(
     test::expectSome(parsed(document, allocator, input).?.asNumber())
 }
 
-// Writes `value` with `options` and compares the text with `expected`.
+/// Writes `value` with `options` and compares the text with `expected`.
 fun expectWritten(value: json::Value, options: json::WriteOptions, expected: &[u8]) test::Error!() {
     let mut bytes: [u8; 256] = [0; 256];
     let mut output = io::FixedBufferWriter::init(bytes);
@@ -40,7 +40,7 @@ fun expectWritten(value: json::Value, options: json::WriteOptions, expected: &[u
     test::expect(output.written().equals(expected))
 }
 
-// Parses `input` and expects it to fail with the syntax error `expected`.
+/// Parses `input` and expects it to fail with the syntax error `expected`.
 fun expectCode(
     document: &mut json::Document,
     allocator: &mut mem::Allocator,
@@ -53,8 +53,8 @@ fun expectCode(
     }
 }
 
-// Objects and arrays read by name, index, and iteration, with duplicate keys
-// kept and the typed accessors refusing other kinds.
+/// Objects and arrays read by name, index, and iteration, with duplicate keys
+/// kept and the typed accessors refusing other kinds.
 fun readsObjectsAndArrays() test::Error!() {
     let mut page: mem::PageAllocator = .init();
     let mut allocator: mem::GeneralPurposeAllocator = .init(page);
@@ -88,7 +88,7 @@ fun readsObjectsAndArrays() test::Error!() {
     expectWritten(object.asValue(), json::WriteOptions::compact(), input)
 }
 
-// RFC 6901 pointers, with escaped names and every error a pointer can have.
+/// RFC 6901 pointers, with escaped names and every error a pointer can have.
 fun followsPointers() test::Error!() {
     let mut page: mem::PageAllocator = .init();
     let mut allocator: mem::GeneralPurposeAllocator = .init(page);
@@ -124,8 +124,8 @@ fun followsPointers() test::Error!() {
     !()
 }
 
-// Compact output drops all whitespace; pretty output indents nested
-// containers and keeps empty ones on one line.
+/// Compact output drops all whitespace; pretty output indents nested
+/// containers and keeps empty ones on one line.
 fun writesCompactAndPretty() test::Error!() {
     let mut page: mem::PageAllocator = .init();
     let mut allocator: mem::GeneralPurposeAllocator = .init(page);
@@ -156,8 +156,8 @@ fun writesCompactAndPretty() test::Error!() {
     expectWritten(array, json::WriteOptions::pretty(2), b"[\n  1,\n  2\n]")
 }
 
-// Strings decode escapes, surrogate pairs, and raw UTF-8, including where the
-// decoded text falls behind its source.
+/// Strings decode escapes, surrogate pairs, and raw UTF-8, including where the
+/// decoded text falls behind its source.
 fun decodesStrings() test::Error!() {
     let mut page: mem::PageAllocator = .init();
     let mut allocator: mem::GeneralPurposeAllocator = .init(page);
@@ -188,10 +188,10 @@ fun decodesStrings() test::Error!() {
     !()
 }
 
-// Parses `sequence` inside a string three ways: with four or more bytes after
-// it, after an escape so that decoded bytes are copied, and right before the
-// closing quote. A valid sequence must come back unchanged; an invalid one
-// must be rejected as malformed UTF-8 where it starts.
+/// Parses `sequence` inside a string three ways: with four or more bytes after
+/// it, after an escape so that decoded bytes are copied, and right before the
+/// closing quote. A valid sequence must come back unchanged; an invalid one
+/// must be rejected as malformed UTF-8 where it starts.
 fun expectUtf8(
     document: &mut json::Document,
     allocator: &mut mem::Allocator,
@@ -226,12 +226,12 @@ fun expectUtf8(
     !()
 }
 
-// Parses `sequence` inside a string long enough for chunked scanning, after
-// 0 to 19 copies of an ASCII or a two-byte filler, with and without a leading
-// escape that makes decoded bytes trail the source. The sequence so meets
-// every position of a sixteen-byte chunk and every chunk edge. A valid
-// sequence must come back unchanged; an invalid one must be rejected as
-// malformed UTF-8 where it starts.
+/// Parses `sequence` inside a string long enough for chunked scanning, after
+/// 0 to 19 copies of an ASCII or a two-byte filler, with and without a leading
+/// escape that makes decoded bytes trail the source. The sequence so meets
+/// every position of a sixteen-byte chunk and every chunk edge. A valid
+/// sequence must come back unchanged; an invalid one must be rejected as
+/// malformed UTF-8 where it starts.
 fun expectUtf8Placed(
     document: &mut json::Document,
     allocator: &mut mem::Allocator,
@@ -283,8 +283,8 @@ fun expectUtf8Placed(
     !()
 }
 
-// Every well-formed sequence is accepted and every malformed one rejected,
-// wherever it falls in a string.
+/// Every well-formed sequence is accepted and every malformed one rejected,
+/// wherever it falls in a string.
 fun checksUtf8() test::Error!() {
     let mut page: mem::PageAllocator = .init();
     let mut allocator: mem::GeneralPurposeAllocator = .init(page);
@@ -317,7 +317,7 @@ fun checksUtf8() test::Error!() {
     !()
 }
 
-// Small documents on both sides of the RFC 8259 grammar.
+/// Small documents on both sides of the RFC 8259 grammar.
 fun checksGrammarCorpus() test::Error!() {
     let mut page: mem::PageAllocator = .init();
     let mut allocator: mem::GeneralPurposeAllocator = .init(page);
@@ -359,7 +359,7 @@ fun checksGrammarCorpus() test::Error!() {
     !()
 }
 
-// A syntax error names its cause and where it is, as a line and column too.
+/// A syntax error names its cause and where it is, as a line and column too.
 fun reportsDiagnostics() test::Error!() {
     let mut page: mem::PageAllocator = .init();
     let mut allocator: mem::GeneralPurposeAllocator = .init(page);
@@ -398,7 +398,7 @@ fun reportsDiagnostics() test::Error!() {
     !()
 }
 
-// A released document refuses to parse again.
+/// A released document refuses to parse again.
 fun rejectsUseAfterDeinit() test::Error!() {
     let mut page: mem::PageAllocator = .init();
     let mut allocator: mem::GeneralPurposeAllocator = .init(page);
@@ -409,8 +409,8 @@ fun rejectsUseAfterDeinit() test::Error!() {
     test::expect(match failure { .InvalidState => true, _ => false })
 }
 
-// Integer conversions are exact at the edges of each type and report a
-// fraction or an out-of-range value.
+/// Integer conversions are exact at the edges of each type and report a
+/// fraction or an out-of-range value.
 fun convertsNumbers() test::Error!() {
     let mut page: mem::PageAllocator = .init();
     let mut allocator: mem::GeneralPurposeAllocator = .init(page);
@@ -439,9 +439,9 @@ fun convertsNumbers() test::Error!() {
     !()
 }
 
-// A string is written as its source spelled it when that had no escapes, and
-// escaped again when it had any; either way the text parses back to the same
-// string. Escapes that decode to plain bytes, and keys, take the same path.
+/// A string is written as its source spelled it when that had no escapes, and
+/// escaped again when it had any; either way the text parses back to the same
+/// string. Escapes that decode to plain bytes, and keys, take the same path.
 fun writesStringsByTheirSpelling() test::Error!() {
     let mut page: mem::PageAllocator = .init();
     let mut allocator: mem::GeneralPurposeAllocator = .init(page);
@@ -472,9 +472,9 @@ fun writesStringsByTheirSpelling() test::Error!() {
     !()
 }
 
-// Output longer than the writer's stage, of tokens of every short length up
-// to past a block, comes out byte for byte, ending in any part of a block and
-// at the very end of the image; a sink that runs out of room reports it.
+/// Output longer than the writer's stage, of tokens of every short length up
+/// to past a block, comes out byte for byte, ending in any part of a block and
+/// at the very end of the image; a sink that runs out of room reports it.
 fun writesPastTheStage() test::Error!() {
     let mut page: mem::PageAllocator = .init();
     let mut allocator: mem::GeneralPurposeAllocator = .init(page);
@@ -517,8 +517,8 @@ fun writesPastTheStage() test::Error!() {
     !()
 }
 
-// How a decoded string byte is written: the short escape where JSON has one,
-// `\u00xx` for the other control characters, and the byte itself otherwise.
+/// How a decoded string byte is written: the short escape where JSON has one,
+/// `\u00xx` for the other control characters, and the byte itself otherwise.
 fun appendSpelling(
     text: &mut std::ArrayList[u8],
     allocator: &mut mem::Allocator,
@@ -544,7 +544,7 @@ fun appendSpelling(
     text.push(allocator, byte)
 }
 
-// Appends `byte` to a JSON source as an escape that decodes to it.
+/// Appends `byte` to a JSON source as an escape that decodes to it.
 fun appendEscaped(
     text: &mut std::ArrayList[u8],
     allocator: &mut mem::Allocator,
@@ -553,15 +553,15 @@ fun appendEscaped(
     text.appendSlice(allocator, &unicodeEscape(byte, b"0123456789ABCDEF")[..])
 }
 
-// The `\u00XX` escape of `byte`, with `hex` as its digits.
+/// The `\u00XX` escape of `byte`, with `hex` as its digits.
 fun unicodeEscape(byte: u8, hex: &[u8]) [u8; 6] {
     [b'\\', b'u', b'0', b'0', hex[(byte >> 4) as usize], hex[(byte & 15) as usize]]
 }
 
-// Every byte that needs escaping is written correctly at every position of
-// strings of every length up to past two blocks, alone among plain bytes and
-// in runs of mixed escapes, with the output crossing the writer's stage at
-// every kind of point; a sink that runs out of room reports it.
+/// Every byte that needs escaping is written correctly at every position of
+/// strings of every length up to past two blocks, alone among plain bytes and
+/// in runs of mixed escapes, with the output crossing the writer's stage at
+/// every kind of point; a sink that runs out of room reports it.
 fun escapesEveryByteAnywhere() test::Error!() {
     let mut page: mem::PageAllocator = .init();
     let mut allocator: mem::GeneralPurposeAllocator = .init(page);
@@ -629,12 +629,12 @@ fun escapesEveryByteAnywhere() test::Error!() {
     !()
 }
 
-// The whitespace bytes, and bytes next to them that are not whitespace.
+/// The whitespace bytes, and bytes next to them that are not whitespace.
 const whitespace: [u8; 4] = [b' ', b'\t', b'\n', b'\r'];
 const notWhitespace: [u8; 6] = [0x0b, 0x0c, 0x00, 0x1f, 0x21, 0xa0];
 
-// Appends a whitespace run of `len` bytes, of the one kind `kind` names or,
-// for kind 4, of every kind in turn.
+/// Appends a whitespace run of `len` bytes, of the one kind `kind` names or,
+/// for kind 4, of every kind in turn.
 fun appendRun(
     text: &mut std::ArrayList[u8],
     allocator: &mut mem::Allocator,
@@ -647,10 +647,10 @@ fun appendRun(
     !()
 }
 
-// Whitespace runs of every length up to past four blocks, of each kind and
-// mixed, are skipped wherever the grammar allows them, including at the very
-// end of the input; a byte that is not whitespace ends a run and is reported
-// exactly where it is.
+/// Whitespace runs of every length up to past four blocks, of each kind and
+/// mixed, are skipped wherever the grammar allows them, including at the very
+/// end of the input; a byte that is not whitespace ends a run and is reported
+/// exactly where it is.
 fun skipsWhitespaceOfAnyLength() test::Error!() {
     let mut page: mem::PageAllocator = .init();
     let mut allocator: mem::GeneralPurposeAllocator = .init(page);
@@ -699,8 +699,8 @@ fun skipsWhitespaceOfAnyLength() test::Error!() {
     !()
 }
 
-// Parses `[` `lexeme` then `rest` and describes the outcome: the text written
-// back on success, or the error code and offset.
+/// Parses `[` `lexeme` then `rest` and describes the outcome: the text written
+/// back on success, or the error code and offset.
 fun outcome(
     document: &mut json::Document,
     allocator: &mut mem::Allocator,
@@ -728,11 +728,11 @@ fun outcome(
     }
 }
 
-// Every spelling of up to four characters from `-019.eE+` is read the same
-// way whether it is followed by sixteen or more bytes, where integers take
-// the fast path, or ends the text, where only the general scanner reads it:
-// accepted or rejected alike, with the same error and offset, and written
-// back the same.
+/// Every spelling of up to four characters from `-019.eE+` is read the same
+/// way whether it is followed by sixteen or more bytes, where integers take
+/// the fast path, or ends the text, where only the general scanner reads it:
+/// accepted or rejected alike, with the same error and offset, and written
+/// back the same.
 fun readsNumbersAlikeOnEitherPath() test::Error!() {
     let mut page: mem::PageAllocator = .init();
     let mut allocator: mem::GeneralPurposeAllocator = .init(page);
@@ -782,10 +782,10 @@ fun readsNumbersAlikeOnEitherPath() test::Error!() {
     !()
 }
 
-// A document of `n` nodes parses under every node limit of at least `n` and
-// reports `NodeLimit` under every smaller one, whether the tape is full at a
-// key, a value, or a container, and wherever the limit falls against the
-// tape's capacity.
+/// A document of `n` nodes parses under every node limit of at least `n` and
+/// reports `NodeLimit` under every smaller one, whether the tape is full at a
+/// key, a value, or a container, and wherever the limit falls against the
+/// tape's capacity.
 fun enforcesEveryNodeLimit() test::Error!() {
     let mut page: mem::PageAllocator = .init();
     let mut allocator: mem::GeneralPurposeAllocator = .init(page);
@@ -820,10 +820,10 @@ fun enforcesEveryNodeLimit() test::Error!() {
     !()
 }
 
-// A document reused for a shorter input sees only that input: the bytes the
-// scanners read past its end are padding, not what the previous input left
-// there, so an unterminated string or a number at the end parses exactly as
-// in a fresh document.
+/// A document reused for a shorter input sees only that input: the bytes the
+/// scanners read past its end are padding, not what the previous input left
+/// there, so an unterminated string or a number at the end parses exactly as
+/// in a fresh document.
 fun reusedStorageEndsAtTheInput() test::Error!() {
     let mut page: mem::PageAllocator = .init();
     let mut allocator: mem::GeneralPurposeAllocator = .init(page);
@@ -851,10 +851,10 @@ fun reusedStorageEndsAtTheInput() test::Error!() {
     !()
 }
 
-// Every string and number length against every limit near the sixteen bytes
-// a short token can have: a token parses exactly when it fits its limit,
-// whether it is a key, a value, or the top level, and whichever way the
-// other limit makes the parser check short tokens.
+/// Every string and number length against every limit near the sixteen bytes
+/// a short token can have: a token parses exactly when it fits its limit,
+/// whether it is a key, a value, or the top level, and whichever way the
+/// other limit makes the parser check short tokens.
 fun enforcesEveryTokenLimit() test::Error!() {
     let mut page: mem::PageAllocator = .init();
     let mut allocator: mem::GeneralPurposeAllocator = .init(page);

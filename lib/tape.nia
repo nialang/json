@@ -6,7 +6,7 @@
 // Strings, keys, and numbers refer to bytes of the document's input image by
 // offset, never by pointer, so the document may move.
 
-// The kind of a JSON value.
+/// The kind of a JSON value.
 pub enum Kind {
     Null,
     Boolean,
@@ -16,29 +16,29 @@ pub enum Kind {
     Object,
 }
 
-// One value on the tape, twelve bytes. What `flags`, `len`, and `data` hold
-// depends on the kind.
+/// One value on the tape, twelve bytes. What `flags`, `len`, and `data` hold
+/// depends on the kind.
 pub(root) struct Node {
     kind: Kind,
-    // Boolean: its value. Number: `negativeFlag` and `integerFlag`. String or
-    // key: `escapedFlag`.
+    /// Boolean: its value. Number: `negativeFlag` and `integerFlag`. String or
+    /// key: `escapedFlag`.
     flags: u8,
-    // String or key: decoded byte length. Number: lexeme length.
-    // Array: element count. Object: member count.
+    /// String or key: decoded byte length. Number: lexeme length.
+    /// Array: element count. Object: member count.
     len: u32,
-    // String, key, or number: offset of its bytes in the input image.
-    // Array or object: index just past the subtree.
+    /// String, key, or number: offset of its bytes in the input image.
+    /// Array or object: index just past the subtree.
     data: u32,
 }
 
-// A number written with a leading minus.
+/// A number written with a leading minus.
 pub(root) const negativeFlag: u8 = 1;
-// A number written without a fraction or exponent.
+/// A number written without a fraction or exponent.
 pub(root) const integerFlag: u8 = 2;
-// A string or key whose decoded bytes may need escaping when written. Without
-// it the bytes hold no quote, backslash, or control character and are written
-// as they are: a string spelled without escapes cannot hold one, since JSON
-// text allows none of them unescaped.
+/// A string or key whose decoded bytes may need escaping when written. Without
+/// it the bytes hold no quote, backslash, or control character and are written
+/// as they are: a string spelled without escapes cannot hold one, since JSON
+/// text allows none of them unescaped.
 pub(root) const escapedFlag: u8 = 1;
 
 extend Node {
@@ -51,7 +51,7 @@ extend Node {
         self.kind == Kind::Array or self.kind == Kind::Object
     }
 
-    // The index just past this node's subtree.
+    /// The index just past this node's subtree.
     pub(root) fun subtreeEnd(self, index: usize) usize {
         if self.isContainer() { self.data as usize } else { index + 1 }
     }

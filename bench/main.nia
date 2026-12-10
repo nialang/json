@@ -20,19 +20,19 @@ using std::slice;
 using std::time;
 using json;
 
-// What each iteration of the measured loop does.
+/// What each iteration of the measured loop does.
 enum Mode {
-    // Parses into a fresh document and releases it.
+    /// Parses into a fresh document and releases it.
     Parse,
-    // Parses into one document whose storage is reused.
+    /// Parses into one document whose storage is reused.
     Reuse,
-    // Writes the document parsed before the loop.
+    /// Writes the document parsed before the loop.
     Write,
-    // Parses into a fresh document, writes it, and releases it.
+    /// Parses into a fresh document, writes it, and releases it.
     Roundtrip,
-    // Reads the input and nothing else.
+    /// Reads the input and nothing else.
     Read,
-    // Parses the input once and keeps the document.
+    /// Parses the input once and keeps the document.
     Load,
 }
 

@@ -4,17 +4,17 @@ using std::option;
 using root::value::Value;
 
 pub enum PointerError {
-    // The pointer is not empty and does not start with `/`.
+    /// The pointer is not empty and does not start with `/`.
     InvalidPath,
-    // A `~` is not followed by `0` or `1`.
+    /// A `~` is not followed by `0` or `1`.
     InvalidEscape,
-    // A reference token selects no member or element.
+    /// A reference token selects no member or element.
     NotFound,
-    // A token applied to an array is not a canonical decimal index.
+    /// A token applied to an array is not a canonical decimal index.
     InvalidArrayIndex,
 }
 
-// The value `pointer` selects within `value`; see `Value::pointer`.
+/// The value `pointer` selects within `value`; see `Value::pointer`.
 pub(root) fun resolve(value: Value, pointer: &[u8]) PointerError!Value {
     if pointer.len() == 0 {
         return !value;
@@ -71,8 +71,8 @@ fun validToken(token: &[u8]) bool {
     true
 }
 
-// Compares an escaped reference token with an unescaped name. The token has
-// passed `validToken`, so every `~` is followed by `0` or `1`.
+/// Compares an escaped reference token with an unescaped name. The token has
+/// passed `validToken`, so every `~` is followed by `0` or `1`.
 fun tokenEquals(token: &[u8], name: &[u8]) bool {
     let mut read: usize = 0;
     let mut matched: usize = 0;
@@ -92,7 +92,7 @@ fun tokenEquals(token: &[u8], name: &[u8]) bool {
     matched == name.len()
 }
 
-// An array index: `0`, or decimal digits without a leading zero.
+/// An array index: `0`, or decimal digits without a leading zero.
 fun arrayIndex(token: &[u8]) PointerError!usize {
     if token.len() == 0 or (token.len() > 1 and token[0] == b'0') {
         return .InvalidArrayIndex!;
