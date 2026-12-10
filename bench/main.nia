@@ -94,7 +94,7 @@ pub fun main(init: process::Init) process::ExitCode!() {
     }
 
     if mode == .Read {
-        io::debugPrint(
+        io::debug(
             "iterations=0 nodes=0 input_bytes={} output_bytes=0 elapsed_ns=1\n",
             [input.len()],
         ).?;
@@ -109,7 +109,7 @@ pub fun main(init: process::Init) process::ExitCode!() {
             return process::ExitCode(3)!;
         }
         let elapsed = start.elapsed();
-        io::debugPrint(
+        io::debug(
             "iterations=1 nodes={} input_bytes={} output_bytes=0 elapsed_ns={}\n",
             [document.nodeCount(), input.len(), elapsed.nanos()],
         ).?;
@@ -163,7 +163,7 @@ pub fun main(init: process::Init) process::ExitCode!() {
     }
     let elapsed = start.elapsed();
 
-    io::debugPrint(
+    io::debug(
         "iterations={} nodes={} input_bytes={} output_bytes={} elapsed_ns={}\n",
         [iterations, totalNodes, input.len(), outputBytes, elapsed.nanos()],
     ).?;

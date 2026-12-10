@@ -28,7 +28,7 @@ pub fun main(init: process::Init) process::ExitCode!() {
     match document.parse(allocator, input.asSlice()) {
         !() => (),
         json::Error::Syntax(diagnostic)! => {
-            io::debugPrint("syntax code={} offset={} line={} column={}\n", [
+            io::debug("syntax code={} offset={} line={} column={}\n", [
                 diagnostic.code() as i32,
                 diagnostic.offset(),
                 diagnostic.line(),

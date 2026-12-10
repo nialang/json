@@ -96,7 +96,7 @@ object yields each member as a `json::Member`, with `key()` and `value()`:
 
 ```nia
 for member in object {
-    io::debugPrint("{}\n", [member.key()]).?;
+    io::debug("{}\n", [member.key()]).?;
 }
 ```
 
@@ -241,7 +241,7 @@ fails.
 match document.parse(allocator, text) {
     !() => (),
     json::Error::Syntax(diagnostic)! => {
-        io::debugPrint("line {} column {}\n", [diagnostic.line(), diagnostic.column()]).?;
+        io::debug("line {} column {}\n", [diagnostic.line(), diagnostic.column()]).?;
     },
     failure! => return failure!,
 }

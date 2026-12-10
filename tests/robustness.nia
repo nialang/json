@@ -322,7 +322,7 @@ pub fun main(init: process::Init) process::ExitCode!() {
     ];
     let summary = test::Runner::init(cases).runWith(&mut \result -> {
         if result.error() is ?cause {
-            _ = io::debugPrint("{}: {}\n", [result.name(), cause]);
+            _ = io::debug("{}: {}\n", [result.name(), cause]);
         }
     });
     if not summary.isSuccessful() {

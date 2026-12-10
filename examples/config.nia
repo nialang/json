@@ -109,25 +109,25 @@ pub fun main(init: process::Init) process::ExitCode!() {
     let config = match read(&mut document, allocator, text) {
         !config => config,
         .Json(json::Error::Syntax(diagnostic))! => {
-            io::debugPrint(
+            io::debug(
                 "not JSON: line {} column {}\n",
                 [diagnostic.line(), diagnostic.column()],
             ).?;
             return process::ExitCode(1)!;
         },
         .Field(name)! => {
-            io::debugPrint("missing or mistyped field: {}\n", [name]).?;
+            io::debug("missing or mistyped field: {}\n", [name]).?;
             return process::ExitCode(1)!;
         },
         _! => return process::ExitCode(1)!,
     };
-    io::debugPrint(
+    io::debug(
         "{} listens on port {} with {} bytes\n",
         [config.name, config.port, config.memory],
     ).?;
     for host in config.hosts {
         if host.asString() is ?name {
-            io::debugPrint("host {}\n", [name]).?;
+            io::debug("host {}\n", [name]).?;
         }
     }
 
